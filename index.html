@@ -1,0 +1,649 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b65">
+<title>Smart House Christian</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#eef2f7;
+  color:#172033;
+}
+header{
+  background:#123b65;
+  color:white;
+  text-align:center;
+  padding:25px 15px;
+}
+header h1{margin:0 0 8px;font-size:25px}
+header p{margin:0;color:#d8e8f8}
+.theme-toggle{
+  position:absolute;
+  top:18px;
+  right:18px;
+  width:auto;
+  min-width:92px;
+  background:#ffffff18;
+  border:1px solid #ffffff55;
+  padding:9px 12px;
+}
+body.dark{
+  background:#0f172a;
+  color:#e2e8f0;
+}
+body.dark header{
+  background:#1e293b;
+}
+body.dark .panel,
+body.dark .relay-card{
+  background:#1e293b;
+  box-shadow:0 3px 12px #00000040;
+}
+body.dark .relay-card.on{
+  background:#14532d;
+  border-color:#22c55e;
+}
+body.dark .relay-state.active{
+  background:#166534;
+  color:#bbf7d0;
+}
+body.dark .relay-state.inactive{
+  background:#334155;
+  color:#cbd5e1;
+}
+body.dark input{
+  background:#111827;
+  border-color:#475569;
+  color:#f8fafc;
+}
+body.dark input::placeholder{
+  color:#94a3b8;
+}
+body.dark .hint,
+body.dark .message,
+body.dark footer,
+body.dark .relay-name{
+  color:#94a3b8;
+}
+body.dark .status.offline{
+  background:#78350f;
+  color:#fef3c7;
+}
+body.dark .status.online{
+  background:#14532d;
+  color:#dcfce7;
+}
+main{max-width:1000px;margin:22px auto;padding:0 14px}
+.panel,.relay-card{
+  background:white;
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:16px;
+  box-shadow:0 3px 12px #14243a12;
+}
+.row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.status{
+  padding:8px 13px;
+  border-radius:20px;
+  font-size:13px;
+  font-weight:bold;
+  background:#fee2e2;
+  color:#991b1b;
+}
+.online{background:#dcfce7;color:#166534}
+.offline{background:#fef3c7;color:#92400e}
+input,select{
+  width:100%;
+  padding:12px;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+  margin-top:8px;
+  font-size:14px;
+}
+button{
+  border:0;
+  border-radius:9px;
+  padding:12px 15px;
+  background:#123b65;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:wait}
+.config{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:12px;
+}
+.tools{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+}
+.tools button{flex:1;min-width:120px}
+.green{background:#16a34a}
+.red{background:#dc2626}
+.gray{background:#475569}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+.relay-card{
+  margin:0;
+  padding:20px;
+  border:1px solid transparent;
+  transition:background-color .2s ease,border-color .2s ease;
+}
+.relay-card.on{
+  background:#dcfce7;
+  border-color:#86efac;
+}
+.relay-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.relay-top h2{margin:0;font-size:18px}
+.relay-name{
+  margin:5px 0 0;
+  color:#64748b;
+  font-size:13px;
+  font-weight:bold;
+}
+.relay-photo{
+  display:block;
+  width:100%;
+  height:140px;
+  margin-top:12px;
+  border-radius:10px;
+  object-fit:cover;
+}
+.photo-credit{
+  display:block;
+  margin-top:4px;
+  color:#64748b;
+  font-size:10px;
+}
+.photo-credit a{color:inherit}
+body.dark .photo-credit{color:#94a3b8}
+.relay-state{
+  display:inline-block;
+  margin-top:16px;
+  padding:7px 11px;
+  border-radius:8px;
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:.04em;
+}
+.relay-state.active{background:#bbf7d0;color:#166534}
+.relay-state.inactive{background:#e2e8f0;color:#475569}
+.toggle{width:100%;margin-top:12px;background:#16a34a}
+.toggle.deactivate{background:#dc2626}
+.hint{font-size:13px;color:#64748b;line-height:1.5}
+.message{font-size:13px;color:#64748b;min-height:18px}
+footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){
+  .grid{grid-template-columns:1fr}
+  .config{grid-template-columns:1fr}
+  header h1{font-size:21px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SMART HOUSE CHRISTIAN</h1>
+  <p>6-Relay Smart Home Control System</p>
+  <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">
+    Dark Mode
+  </button>
+</header>
+
+<main>
+
+<section class="panel">
+  <div class="row">
+    <div>
+      <strong>Connection Mode</strong>
+      <p class="hint">Choose how to control your ESP32.</p>
+    </div>
+    <span id="connectionBadge" class="status offline">DISCONNECTED</span>
+  </div>
+
+  <div class="config">
+    <button id="onlineMode">ONLINE MODE</button>
+    <button id="offlineMode" class="gray">OFFLINE MODE</button>
+  </div>
+
+  <p class="hint" id="modeDescription">
+    Select Online or Offline mode.
+  </p>
+
+  <label><strong>ESP32 Address</strong></label>
+  <input id="espAddress" value="http://192.168.1.62"
+         placeholder="http://192.168.1.62">
+
+  <label><strong>Google Apps Script URL</strong></label>
+  <input id="googleUrl"
+    value="https://script.google.com/macros/s/AKfycby3sMEDQwajMFdMuV5BPRXNHEQiB7_olKX_EszW6kgT7Kyv3zDLqYrf81cMLHDNZMW1/exec"
+    placeholder="Google Apps Script /exec URL">
+
+  <label><strong>API Key</strong></label>
+  <input id="apiKey" type="password"
+         placeholder="Enter your API key">
+
+  <div class="tools" style="margin-top:12px">
+    <button id="connectButton">CONNECT</button>
+    <button id="refreshButton" class="gray">REFRESH</button>
+  </div>
+
+  <p id="message" class="message" role="status"></p>
+</section>
+
+<section class="panel">
+  <strong>All Relay Controls</strong>
+  <p class="hint">Control all six relay channels.</p>
+  <div class="tools">
+    <button id="allOn" class="green">ACTIVATE ALL</button>
+    <button id="allOff" class="red">DEACTIVATE ALL</button>
+  </div>
+</section>
+
+<section class="grid" id="relayGrid"></section>
+
+<section class="panel" style="margin-top:16px">
+  <strong>System Information</strong>
+  <p class="hint">Current mode: <b id="currentMode">Not connected</b></p>
+  <p class="hint">ESP32 address: <b id="deviceIp">192.168.1.62</b></p>
+  <p class="hint">Automatic refresh: Every 1 second</p>
+</section>
+
+</main>
+
+<footer>
+  ESP32 DevKit V1 | Smart House Christian | 6 Relay Controller
+</footer>
+
+<script>
+/*
+  REQUIRED ESP32 ENDPOINTS:
+  GET /status
+  GET /toggle?id=1
+
+  REQUIRED GOOGLE APPS SCRIPT ACTIONS:
+  action=dashboard
+  action=setRelay&relay=1&state=1
+*/
+
+const REFRESH_INTERVAL = 1000;
+
+let mode = "offline";
+let relayStates = [false,false,false,false,false,false];
+let busy = false;
+let onlineConnected = false;
+const relayNames = [
+  "Lamp",
+  "Speaker",
+  "Light",
+  "Exhaust Fan",
+  "Fan Bed",
+  "Light Outside"
+];
+const relayPhotos = [
+  "relay-1-lamp.jpg",
+  "relay-2-speaker.jpg",
+  "relay-3-light.jpg",
+  "relay-4-fan-out.jpg",
+  "relay-5-fan-bed.jpg",
+  "relay-6-light-outside.jpg"
+];
+
+const $ = id => document.getElementById(id);
+
+function applyTheme(theme){
+  const dark = theme === "dark";
+  document.body.classList.toggle("dark", dark);
+  $("themeToggle").textContent = dark ? "Light Mode" : "Dark Mode";
+  $("themeToggle").setAttribute("aria-pressed", String(dark));
+  localStorage.setItem("smartHouseTheme", theme);
+}
+
+const savedTheme = localStorage.getItem("smartHouseTheme");
+applyTheme(savedTheme === "dark" ? "dark" : "light");
+
+$("themeToggle").addEventListener("click", ()=>{
+  applyTheme(document.body.classList.contains("dark") ? "light" : "dark");
+});
+
+const savedEspAddress = localStorage.getItem("smartHouseEspAddress");
+if(savedEspAddress) $("espAddress").value = savedEspAddress;
+
+$("espAddress").addEventListener("change", ()=>{
+  localStorage.setItem("smartHouseEspAddress", espUrl());
+});
+
+function espUrl(){
+  return $("espAddress").value.trim().replace(/\/+$/,"");
+}
+
+function googleUrl(){
+  return $("googleUrl").value.trim();
+}
+
+function apiKey(){
+  return $("apiKey").value.trim() || sessionStorage.getItem("smartHouseApiKey") || "";
+}
+
+function rememberApiKey(){
+  const key = $("apiKey").value.trim();
+  if(key) sessionStorage.setItem("smartHouseApiKey", key);
+}
+
+function showMessage(text){
+  $("message").textContent = text;
+}
+
+function setBadge(text,connected){
+  $("connectionBadge").textContent = text;
+  $("connectionBadge").className =
+    "status " + (connected ? "online" : "offline");
+}
+
+function render(){
+  for(let i=0;i<6;i++){
+    const on = relayStates[i];
+    $("button"+i).closest(".relay-card").classList.toggle("on",on);
+    $("state"+i).textContent = on ? "ACTIVE" : "INACTIVE";
+    $("state"+i).className = "relay-state " + (on ? "active" : "inactive");
+    $("button"+i).textContent = on ? "SET INACTIVE" : "SET ACTIVE";
+    $("button"+i).className = "toggle" + (on ? " deactivate" : "");
+    $("button"+i).disabled = busy;
+  }
+
+  $("allOn").disabled = busy;
+  $("allOff").disabled = busy;
+  $("refreshButton").disabled = busy;
+}
+
+function createCards(){
+  for(let i=0;i<6;i++){
+    const card = document.createElement("article");
+    card.className = "relay-card";
+    card.innerHTML = `
+      <div class="relay-top">
+        <h2>Relay ${i+1}</h2>
+      </div>
+      <img class="relay-photo" src="images/${relayPhotos[i]}" alt="${relayNames[i]}" loading="lazy">
+      ${i === 3 ? '<small class="photo-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Exhaust-fan-on-side-wall.jpg" target="_blank" rel="noopener noreferrer">Adamantios</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></small>' : ""}
+      <p class="relay-name">${relayNames[i]}</p>
+      <div class="relay-state inactive" id="state${i}">INACTIVE</div>
+      <button class="toggle" id="button${i}">SET ACTIVE</button>
+    `;
+    card.querySelector("button").addEventListener("click",()=>toggleRelay(i));
+    $("relayGrid").appendChild(card);
+  }
+  render();
+}
+
+async function localRequest(path){
+  const controller = new AbortController();
+  const timeout = setTimeout(()=>controller.abort(),2000);
+
+  try{
+    const response = await fetch(espUrl()+path,{
+      cache:"no-store",
+      signal:controller.signal
+    });
+    if(!response.ok) throw new Error("ESP32 HTTP error");
+    return await response.json();
+  }finally{
+    clearTimeout(timeout);
+  }
+}
+
+/* Google Apps Script JSONP request */
+function googleRequest(params){
+  return new Promise((resolve,reject)=>{
+    const callback = "smartHouseCallback_" +
+      Date.now() + "_" + Math.floor(Math.random()*10000);
+
+    const script = document.createElement("script");
+    const url = new URL(googleUrl());
+
+    Object.entries(params).forEach(([key,value])=>{
+      url.searchParams.set(key,value);
+    });
+
+    url.searchParams.set("key",apiKey());
+    url.searchParams.set("callback",callback);
+
+    const timeout = setTimeout(()=>{
+      cleanup();
+      reject(new Error("Google connection timeout"));
+    },10000);
+
+    function cleanup(){
+      clearTimeout(timeout);
+      delete window[callback];
+      script.remove();
+    }
+
+    window[callback] = data=>{
+      cleanup();
+      if(data && data.success === false){
+        reject(new Error(data.message || "Google request failed"));
+      }else{
+        resolve(data);
+      }
+    };
+
+    script.onerror = ()=>{
+      cleanup();
+      reject(new Error("Cannot connect to Google Apps Script"));
+    };
+
+    script.src = url.toString();
+    document.body.appendChild(script);
+  });
+}
+
+async function refreshOffline(){
+  const data = await localRequest("/status");
+
+  if(!Array.isArray(data.relays) || data.relays.length !== 6){
+    throw new Error("Invalid ESP32 status response");
+  }
+
+  relayStates = data.relays.map(Boolean);
+  $("deviceIp").textContent = data.ip || espUrl();
+  setBadge("ESP32 CONNECTED · OFFLINE",true);
+  render();
+}
+
+async function refreshOnline(){
+  const data = await googleRequest({
+    action:"dashboard"
+  });
+
+  if(!Array.isArray(data.relays) || data.relays.length !== 6){
+    throw new Error("Google response must contain six relay states");
+  }
+
+  relayStates = data.relays.map(Boolean);
+  onlineConnected = true;
+  rememberApiKey();
+  setBadge("GOOGLE SHEETS · ONLINE",true);
+  render();
+}
+
+async function refreshStatus(){
+  try{
+    if(mode === "online"){
+      await refreshOnline();
+    }else{
+      await refreshOffline();
+    }
+    return true;
+  }catch(error){
+    if(mode === "online") onlineConnected = false;
+    setBadge("NOT CONNECTED",false);
+    showMessage(error.message);
+    return false;
+  }
+}
+
+async function toggleRelay(index){
+  if(busy) return;
+
+  const target = !relayStates[index];
+  await setRelay(index,target);
+}
+
+async function setRelay(index,target){
+  if(busy) return;
+
+  busy = true;
+  render();
+
+  try{
+    if(mode === "offline"){
+      // Existing ESP32 toggle endpoint
+      if(relayStates[index] !== target){
+        await localRequest("/toggle?id="+(index+1));
+      }
+      await refreshOffline();
+    }else{
+      await googleRequest({
+        action:"setRelay",
+        relay:index+1,
+        state:target ? 1 : 0
+      });
+      await refreshOnline();
+    }
+
+    showMessage("Relay "+(index+1)+" command sent.");
+  }catch(error){
+    showMessage("Relay "+(index+1)+": "+error.message);
+    setBadge("CONNECTION ERROR",false);
+  }finally{
+    busy = false;
+    render();
+  }
+}
+
+async function setAll(target){
+  if(busy) return;
+
+  busy = true;
+  render();
+
+  try{
+    if(mode === "offline"){
+      const current = await localRequest("/status");
+
+      for(let i=0;i<6;i++){
+        if(Boolean(current.relays[i]) !== target){
+          await localRequest("/toggle?id="+(i+1));
+        }
+      }
+      await refreshOffline();
+    }else{
+      for(let i=0;i<6;i++){
+        await googleRequest({
+          action:"setRelay",
+          relay:i+1,
+          state:target ? 1 : 0
+        });
+      }
+      await refreshOnline();
+    }
+
+    showMessage(target ? "All relays ON." : "All relays OFF.");
+  }catch(error){
+    showMessage("Unable to control all relays: "+error.message);
+  }finally{
+    busy = false;
+    render();
+  }
+}
+
+function chooseMode(selected){
+  mode = selected;
+  localStorage.setItem("smartHouseMode", selected);
+
+  $("currentMode").textContent =
+    selected === "online" ? "ONLINE · Google Sheets" : "OFFLINE · ESP32 Hotspot";
+
+  $("modeDescription").textContent =
+    selected === "online"
+    ? "Online mode uses Google Apps Script and Google Sheets."
+    : "Offline mode connects directly to your ESP32 hotspot.";
+
+  showMessage("Mode changed to "+selected.toUpperCase()+". Press CONNECT.");
+  setBadge("NOT CONNECTED",false);
+}
+
+$("onlineMode").addEventListener("click",()=>chooseMode("online"));
+$("offlineMode").addEventListener("click",()=>chooseMode("offline"));
+
+$("connectButton").addEventListener("click",async()=>{
+  if(mode === "online"){
+    if(!googleUrl().startsWith("https://script.google.com/")){
+      showMessage("Enter a valid Google Apps Script URL.");
+      return;
+    }
+    if(!apiKey() && !onlineConnected){
+      showMessage("Enter your API key.");
+      return;
+    }
+  }else{
+    if(!/^https?:\/\/.+/i.test(espUrl())){
+      showMessage("Enter a valid ESP32 address.");
+      return;
+    }
+  }
+
+  showMessage("Connecting...");
+  await refreshStatus();
+});
+
+$("refreshButton").addEventListener("click",refreshStatus);
+$("allOn").addEventListener("click",()=>setAll(true));
+$("allOff").addEventListener("click",()=>setAll(false));
+
+const savedApiKey = sessionStorage.getItem("smartHouseApiKey");
+if(savedApiKey) $("apiKey").value = savedApiKey;
+
+createCards();
+const savedMode = localStorage.getItem("smartHouseMode") || "offline";
+chooseMode(savedMode);
+
+if(savedMode === "offline"){
+  localStorage.setItem("smartHouseEspAddress", $("espAddress").value.trim());
+}
+
+refreshStatus();
+
+setInterval(()=>{
+  if(!busy) refreshStatus();
+},REFRESH_INTERVAL);
+</script>
+
+</body>
+</html>
